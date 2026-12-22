@@ -1,0 +1,149 @@
+<Window x:Class="SoundTube.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SoundTube" Icon="pack://application:,,,/icon.ico"
+        MinWidth="860" MinHeight="560" Background="{StaticResource Bg}" Foreground="{StaticResource Fg}"
+        WindowStartupLocation="CenterScreen">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition x:Name="SideColumn" Width="200"/>
+      <ColumnDefinition/>
+    </Grid.ColumnDefinitions>
+
+    <Border x:Name="Side" Background="{StaticResource Panel}">
+      <StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="16,16,0,18">
+          <Image Source="pack://application:,,,/icon.ico" Width="30" Height="30"/>
+          <TextBlock x:Name="Brand" Text="SoundTube" FontSize="19" FontWeight="Bold" Margin="9,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+        <Button x:Name="NavHome" Style="{StaticResource Nav}" Tag="home" Click="Nav_Click"/>
+        <Button x:Name="NavSc" Style="{StaticResource Nav}" Tag="soundcloud" Click="Nav_Click"/>
+        <Button x:Name="NavYt" Style="{StaticResource Nav}" Tag="youtube" Click="Nav_Click"/>
+        <Button x:Name="NavLib" Style="{StaticResource Nav}" Tag="library" Click="Nav_Click"/>
+        <Button x:Name="NavSet" Style="{StaticResource Nav}" Tag="settings" Click="Nav_Click"/>
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="3"/>
+        <RowDefinition/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <DockPanel x:Name="TopBar" Margin="10,8">
+        <Button x:Name="BackBtn" Style="{StaticResource Icon}" Content="&#xE72B;" ToolTip="Назад" Click="Back_Click"/>
+        <Button x:Name="ForwardBtn" Style="{StaticResource Icon}" Content="&#xE72A;" ToolTip="Вперёд" Click="Forward_Click"/>
+        <Button x:Name="ReloadBtn" Style="{StaticResource Icon}" Content="&#xE72C;" ToolTip="Обновить" Click="Reload_Click"/>
+        <TextBlock x:Name="Heading" FontSize="17" FontWeight="SemiBold" Margin="10,0" VerticalAlignment="Center"/>
+        <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE721;" ToolTip="Найти" Click="Search_Click"/>
+        <TextBox x:Name="SearchBox" DockPanel.Dock="Right" Width="280" KeyDown="Search_KeyDown" ToolTip="Поиск в текущем сервисе"/>
+        <Button x:Name="SaveBtn" DockPanel.Dock="Right" Content="В медиатеку" Margin="0,0,10,0" Click="Save_Click"/>
+        <Grid/>
+      </DockPanel>
+
+      <ProgressBar x:Name="Loading" Grid.Row="1" IsIndeterminate="True" BorderThickness="0" Background="Transparent"
+                   Foreground="{DynamicResource Accent}" Visibility="Hidden"/>
+
+      <Grid Grid.Row="2">
+        <Grid x:Name="Web"/>
+
+        <StackPanel x:Name="HomePage" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Text="Музыка и видео в одном окне" FontSize="26" FontWeight="Bold" Margin="0,0,0,20" HorizontalAlignment="Center"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button Content="Открыть SoundCloud" Tag="soundcloud" Click="Nav_Click" Padding="30,22"/>
+            <Button Content="Открыть YouTube" Tag="youtube" Click="Nav_Click" Padding="30,22"/>
+          </StackPanel>
+        </StackPanel>
+
+        <DockPanel x:Name="LibraryPage" Margin="30,10">
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource H}" Text="Ваши разделы на сервисах"/>
+          <WrapPanel DockPanel.Dock="Top">
+            <Button Content="SoundCloud: лайки" Tag="https://soundcloud.com/you/likes" Click="Link_Click"/>
+            <Button Content="SoundCloud: плейлисты" Tag="https://soundcloud.com/you/sets" Click="Link_Click"/>
+            <Button Content="YouTube: подписки" Tag="https://www.youtube.com/feed/subscriptions" Click="Link_Click"/>
+            <Button Content="YouTube: история" Tag="https://www.youtube.com/feed/history" Click="Link_Click"/>
+            <Button Content="YouTube: плейлисты" Tag="https://www.youtube.com/feed/playlists" Click="Link_Click"/>
+          </WrapPanel>
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource H}" Text="Сохранённые страницы (двойной клик — открыть)"/>
+          <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Content="Удалить выбранное" Click="Remove_Click"/>
+          <ListBox x:Name="Bookmarks" Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderThickness="0"
+                   MouseDoubleClick="Bookmark_Open"/>
+        </DockPanel>
+
+        <ScrollViewer x:Name="SettingsPage" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="30,0,30,30" MaxWidth="640" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource H}" Text="Запуск"/>
+            <CheckBox x:Name="AutostartBox" Content="Запускать вместе с Windows (свёрнутым)"/>
+            <TextBlock Text="Стартовая страница" Margin="0,6"/>
+            <ComboBox x:Name="StartBox" Width="220" HorizontalAlignment="Left" SelectedValuePath="Tag" Foreground="Black">
+              <ComboBoxItem Content="Главная" Tag="home"/>
+              <ComboBoxItem Content="SoundCloud" Tag="soundcloud"/>
+              <ComboBoxItem Content="YouTube" Tag="youtube"/>
+              <ComboBoxItem Content="Последняя открытая" Tag="last"/>
+            </ComboBox>
+
+            <TextBlock Style="{StaticResource H}" Text="Уведомления и окно"/>
+            <CheckBox x:Name="NotifyBox" Content="Уведомлять о новом треке, когда окно не активно"/>
+            <CheckBox x:Name="TrayBox" Content="При закрытии сворачивать в трей"/>
+
+            <TextBlock Style="{StaticResource H}" Text="Внешний вид"/>
+            <TextBlock Text="Акцентный цвет" Margin="0,6"/>
+            <ComboBox x:Name="AccentBox" Width="220" HorizontalAlignment="Left" SelectedValuePath="Tag" Foreground="Black">
+              <ComboBoxItem Content="Оранжевый" Tag="#FF7A1A"/>
+              <ComboBoxItem Content="Янтарный" Tag="#FFB020"/>
+              <ComboBoxItem Content="Коралловый" Tag="#FF5A45"/>
+            </ComboBox>
+            <CheckBox x:Name="AnimationBox" Content="Плавное появление страниц"/>
+            <CheckBox x:Name="CompactBox" Content="Узкая боковая панель"/>
+            <TextBlock Text="Масштаб сайтов" Margin="0,6"/>
+            <Slider x:Name="ZoomSlider" Minimum="0.7" Maximum="1.5" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                    AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="1" Width="260" HorizontalAlignment="Left"/>
+
+            <TextBlock Style="{StaticResource H}" Text="Производительность"/>
+            <CheckBox x:Name="UnloadBox" Content="Выгружать неактивный сервис, если он не играет"/>
+            <CheckBox x:Name="LowMemoryBox" Content="Экономить память в свёрнутом окне"/>
+            <CheckBox x:Name="GpuBox" Content="Аппаратное ускорение (после перезапуска)"/>
+            <CheckBox x:Name="DiagBox" Content="Режим диагностики"/>
+            <TextBlock x:Name="DiagText" Foreground="{StaticResource Dim}" FontFamily="Consolas" Margin="0,6"/>
+
+            <TextBlock Style="{StaticResource H}" Text="Горячие клавиши"/>
+            <TextBlock Foreground="{StaticResource Dim}" Text="Щёлкните поле и нажмите сочетание. Delete — отключить."/>
+            <StackPanel x:Name="HotkeyPanel"/>
+            <TextBlock x:Name="HotkeyStatus" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+
+            <TextBlock Style="{StaticResource H}" Text="Данные"/>
+            <WrapPanel>
+              <Button Content="Очистить кэш" Click="ClearCache_Click"/>
+              <Button Content="Выйти из всех аккаунтов" Click="SignOut_Click"/>
+            </WrapPanel>
+
+            <TextBlock Style="{StaticResource H}" Text="О программе"/>
+            <TextBlock x:Name="VersionText"/>
+            <Button HorizontalAlignment="Left" Content="Проверить обновления" Click="Update_Click"/>
+          </StackPanel>
+        </ScrollViewer>
+
+        <Border x:Name="ErrorPage" Background="{StaticResource Bg}" Visibility="Collapsed">
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock x:Name="ErrorText" FontSize="17" TextWrapping="Wrap" MaxWidth="480" TextAlignment="Center"/>
+            <Button HorizontalAlignment="Center" Margin="0,16" Content="Повторить" Click="Retry_Click"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border x:Name="Player" Grid.Row="3" Background="{StaticResource Panel}" Padding="14,6">
+        <DockPanel>
+          <Slider x:Name="Volume" DockPanel.Dock="Right" Width="120" Maximum="1" Value="1" VerticalAlignment="Center"
+                  Foreground="{DynamicResource Accent}" ValueChanged="Volume_Changed"/>
+          <TextBlock DockPanel.Dock="Right" Text="&#xE767;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="8,0"/>
+          <Button x:Name="PrevBtn" Style="{StaticResource Icon}" Content="&#xE892;" ToolTip="Предыдущий" Tag="prev" Click="Player_Click"/>
+          <Button x:Name="PlayBtn" Style="{StaticResource Icon}" Content="&#xE768;" ToolTip="Играть / пауза" Tag="toggle" Click="Player_Click"/>
+          <Button x:Name="NextBtn" Style="{StaticResource Icon}" Content="&#xE893;" ToolTip="Следующий" Tag="next" Click="Player_Click"/>
+          <TextBlock x:Name="Track" Text="Ничего не играет" Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
